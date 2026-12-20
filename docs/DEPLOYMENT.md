@@ -32,20 +32,25 @@ nicht. Details zu Konten, TLS und Sicherung: [`ONLINE_BETRIEB.md`](ONLINE_BETRIE
    (S3-kompatibel), PostgreSQL. **Noch nicht implementiert** — Voraussetzung ist der
    Wechsel der Persistenz.
 
-## Vercel (Entscheidung des Eigentümers)
+## Vercel (abgeschaltet)
 
-Der Vercel-Check auf den Pull Requests ist rot, und zwar **schon auf dem Basis-Branch**.
-Ursache: Das Vercel-Projekt baut die Repo-Wurzel; dort liegt kein Next.js-Projekt
-(Frontend in `web/`, Backend in `api/`). Das Backend (FastAPI + FFmpeg + Dateispeicher +
-lange Hintergrundjobs) ist auf Serverless-Funktionen grundsätzlich nicht lauffähig.
+Der Vercel-Check war auf jedem Commit rot. Ursache: Das Vercel-Projekt baut die
+Repo-Wurzel; dort liegt kein Next.js-Projekt (Frontend in `web/`, Backend in `api/`).
+Das Backend (FastAPI + FFmpeg + Dateispeicher + lange Hintergrundjobs) ist auf
+Serverless-Funktionen grundsätzlich nicht lauffähig, ein Vercel-Deployment wird
+daher nicht gebraucht.
 
-| Option | Schritte (Vercel-Projekteinstellungen, nicht im Repo) | Ergebnis |
-|---|---|---|
-| A — nur Frontend-Vorschau | Settings → Build and Deployment → **Root Directory = `web`**; Umgebungsvariable `NEXT_PUBLIC_API_BASE_URL` auf ein separat betriebenes Backend (Docker, siehe oben) | Preview baut; ohne erreichbares Backend zeigt die UI nur Fehlermeldungen |
-| B — Preview abschalten (empfohlen, solange kein Backend online läuft) | Vercel-Git-Integration für dieses Repo trennen oder „Ignored Build Step“ auf `exit 0` | kein roter Check mehr; Tests laufen in GitHub Actions |
+**Entscheidung: Option B.** Die `vercel.json` in der Repo-Wurzel setzt
+`git.deploymentEnabled: false`. Vercel legt für Git-Pushes keine Deployments mehr an
+und meldet keinen Status mehr; getestet wird ausschließlich in GitHub Actions.
 
-Es wurde **keine** `vercel.json` geraten und keine Vercel-Einstellung geändert; beide
-Optionen kosten im Hobby-Tarif nichts, ein Backend-Server dagegen schon (Freigabe nötig).
+Das gilt für jeden Commit, der diese `vercel.json` enthält. Um Vercel für das ganze
+Repo (auch andere Branches) loszuwerden, im Vercel-Dashboard das Projekt vom Repo
+trennen (Settings → Git → Disconnect).
+
+Soll später doch eine Frontend-Vorschau laufen (Option A): `vercel.json` entfernen,
+im Vercel-Projekt **Root Directory = `web`** setzen und `NEXT_PUBLIC_API_BASE_URL` auf
+ein separat betriebenes Backend (Docker, siehe oben) zeigen lassen.
 
 ## Was ausdrücklich nicht getan wurde
 
